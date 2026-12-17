@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BEBO-arkivet</title>
+<meta name="claude:search" content="Ett sökbart arkiv över BeBo:s projekt och rapporter om energieffektiva flerbostadshus från 2008 till 2026. Man söker i fulltext i rapporterna, i titlar och sammanfattningar, filtrerar på år via ett stapeldiagram och öppnar rapporterna. Ljus rosa bakgrund med tidningsliknande typografi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f2,#2a201c);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5e5350,#b9aaa4);--teal:light-dark(#0d7680,#4fc1cb);--claret:light-dark(#990f3d,#ff7aa5);--line:light-dark(#efc9bf,#3d2f2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--teal)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:36px 0 8px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;margin:0 0 10px}
+.lede{max-width:68ch;font-size:17px;margin:0 0 18px}
+.figs{display:flex;flex-wrap:wrap;gap:28px;margin:0 0 18px}
+.figs b{display:block;font-size:34px;font-weight:800;line-height:1;color:var(--claret)}
+.figs span{font-size:14px;color:var(--mute)}
+#chart{display:flex;align-items:flex-end;gap:4px;height:170px;margin:8px 0 4px;border-bottom:2px solid var(--ink)}
+#chart button{flex:1;border:0;padding:0;background:none;height:100%;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;color:var(--ink);font:inherit}
+#chart i{display:block;background:var(--teal);border-radius:2px 2px 0 0;min-height:3px}
+#chart button[aria-pressed=true] i{background:var(--claret)}
+#chart small{font-size:11px;font-weight:600}
+.years{display:flex;gap:4px;font-size:11px;color:var(--mute)}.years span{flex:1;text-align:center}
+.bar{position:sticky;top:0;background:var(--bg);padding:14px 0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+input[type=search]{flex:1 1 280px;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--ink);border-radius:6px;background:var(--card);color:var(--ink);min-height:44px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.chip{font:inherit;font-size:14px;padding:10px 14px;min-height:44px;border-radius:6px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#count{font-size:14px;color:var(--mute)}
+main{padding:10px 0 40px}
+h2{font-size:28px;font-weight:800;margin:28px 0 8px;color:var(--claret)}
+article{background:var(--card);border-radius:8px;padding:16px 18px;margin:0 0 10px}
+article h3{font-size:18px;line-height:1.3;margin:0 0 4px}
+.meta{font-size:13px;color:var(--mute);margin:0 0 6px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:4px;background:var(--teal);color:#fff;margin-left:6px}
+article p{margin:0 0 8px;max-width:75ch}
+ul{margin:0;padding-left:20px;font-size:15px}
+li{margin:3px 0;overflow-wrap:anywhere}
+.sz{font-size:12px;color:var(--mute)}
+.snip{display:block;font-size:13px;color:var(--mute);margin:2px 0 6px}
+mark{background:#ffd34d;color:#1a1817}
+details{font-size:14px;margin:6px 0 0}summary{cursor:pointer;color:var(--mute)}
+.load{font-size:14px;color:var(--mute)}
+footer{font-size:13px;color:var(--mute);padding:20px 0 40px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>BeBo:s forskning 2008–2026, sparad innan sajten stängs</h1>
+<p class="lede">Alla projekt från bebostad.se med sammanfattning, projektfakta och samtliga rapporter, bilagor och presentationer. Sökningen går igenom hela texten i varje rapport.</p>
+<div class="figs" id="figs"></div>
+<div id="chart" role="group" aria-label="Projekt per år"></div>
+<div class="years" id="years"></div>
+</header>
+<div class="bar">
+<input type="search" id="q" placeholder="Sök i rapporterna, t.ex. FTX, legionella, returtemperatur" aria-label="Sök i arkivet">
+<button class="chip" id="rep" aria-pressed="false">Bara med rapporter</button>
+<button class="chip" id="clr">Visa alla år</button>
+<span id="count" aria-live="polite"></span>
+</div>
+<main id="list"><p class="load" id="load">Laddar arkivet…</p></main>
+<footer>Källa: bebostad.se, nedladdat 16 december 2026. Sammanfattningarna är korta referat av projektsidorna. Länkarna till bebostad.se slutar fungera när sajten stängs; kopior av alla filer finns i Drive-mappen BEBO-arkiv och i projektmappen bebo-arkiv/webbplats.</footer>
+</div>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+let K,FT={},LFT={},DR={},LOC={},year=null,onlyRep=false,timer;
+const $=id=>document.getElementById(id);
+function hl(text,terms){let t=esc(text);for(const w of terms){if(w.length<2)continue;t=t.replace(new RegExp('('+rx(esc(w))+')','gi'),'<mark>$1</mark>')}return t}
+function snip(id,terms){const L=LFT[id];if(!L)return'';const w=terms.find(w=>L.includes(w));if(!w)return'';const i=L.indexOf(w),s=Math.max(0,i-90);return '…'+hl(FT[id].slice(s,i+w.length+110),terms)+'…'}
+function link(f){if(LOC[f.id])return LOC[f.id].split('/').map(encodeURIComponent).join('/');const d=DR[f.id];return d?(d.startsWith('f:')?`https://drive.google.com/drive/folders/${d.slice(2)}`:`https://drive.google.com/file/d/${d}/view`):'https://www.bebostad.se/'+encodeURI(f.loc)}
+function fileRow(f,terms){const sn=terms.length?snip(f.id,terms):'';return `<li><a href="${esc(link(f))}">${hl(f.l||f.name,terms)}</a> <span class="sz">${esc(f.ext.toUpperCase())}, ${f.kb>1024?(f.kb/1024).toFixed(1)+' MB':f.kb+' kB'}</span>${sn?`<span class="snip">${sn}</span>`:''}</li>`}
+function fileHit(f,terms){const L=(LFT[f.id]||'')+' '+(f.l+' '+f.name).toLowerCase();return terms.every(w=>L.includes(w))}
+function render(){
+const terms=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+const P=K.projects.filter(p=>{if(year&&p.y!==year)return false;if(onlyRep&&!p.files.length)return false;if(!terms.length)return true;const hay=p._h;return terms.every(w=>hay.includes(w))||p.files.some(id=>fileHit(K.files[id],terms))});
+for(const b of $('chart').children)b.setAttribute('aria-pressed',+b.dataset.y===year);
+$('rep').setAttribute('aria-pressed',onlyRep);
+const O=(year?[]:K.other.map(id=>K.files[id])).filter(f=>terms.length&&fileHit(f,terms));
+$('count').textContent=`${P.length} projekt${O.length?` och ${O.length} övriga dokument`:''}`;
+const ys=[...new Set(P.map(p=>p.y))].sort((a,b)=>b-a);
+let h=ys.map(y=>`<h2>${y}</h2>`+P.filter(p=>p.y===y).map(p=>{const fs=p.files.map(id=>K.files[id]);const show=terms.length?fs.filter(f=>fileHit(f,terms)):[];const rest=fs.filter(f=>!show.includes(f));const m=Object.entries(p.meta).map(([k,v])=>`${esc(k)}: ${esc(v)}`).join(' · ');
+return `<article><h3><a href="${esc(p.url)}">${hl(p.t,terms)}</a>${p.on?'<span class="tag">Pågående</span>':''}</h3><p class="meta">${p.pub?'Publicerad '+esc(p.pub):''}${m?(p.pub?' · ':'')+m:''}</p>${p.sum?`<p>${hl(p.sum,terms)}</p>`:''}${show.length?`<ul>${show.map(f=>fileRow(f,terms)).join('')}</ul>`:''}${rest.length?(show.length?`<details><summary>${rest.length} filer till</summary><ul>${rest.map(f=>fileRow(f,[])).join('')}</ul></details>`:`<ul>${rest.map(f=>fileRow(f,[])).join('')}</ul>`):''}${p.ext.length?`<p class="meta">Externt: ${p.ext.map(e=>`<a href="${esc(e.u)}">${esc(e.l)}</a>`).join(', ')}</p>`:''}</article>`}).join('')).join('');
+if(O.length)h+=`<h2>Övrigt material</h2><article><p class="meta">Dokument från nyheter, verktyg, kalender och andra sidor.</p><ul>${O.slice(0,200).map(f=>fileRow(f,terms)).join('')}</ul></article>`;
+$('list').innerHTML=h||'<p>Inga träffar.</p>';
+}
+async function boot(){
+K=await (await fetch('katalog.json')).json();
+for(const p of K.projects)p._h=[p.t,p.sum,p.lead,p.body,p.y,Object.values(p.meta).join(' ')].join(' ').toLowerCase();
+try{DR=await (await fetch('drive.json')).json()}catch(e){DR={}}
+try{LOC=await (await fetch('filer.json')).json()}catch(e){LOC={}}
+const years=[...new Set(K.projects.map(p=>p.y))].sort();
+const per=Object.fromEntries(years.map(y=>[y,K.projects.filter(p=>p.y===y).length]));const max=Math.max(...Object.values(per));
+const nf=Object.keys(K.files).length,mb=Object.values(K.files).reduce((a,f)=>a+f.kb,0)/1024;
+$('figs').innerHTML=[[K.projects.length,'projekt'],[nf,'sparade filer'],[Math.round(mb)+' MB','rapporter och bilagor']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+$('chart').innerHTML=years.map(y=>`<button data-y="${y}" aria-pressed="false" title="${y}: ${per[y]} projekt"><small>${per[y]}</small><i style="height:${per[y]/max*100}%"></i></button>`).join('');
+$('years').innerHTML=years.map(y=>`<span>${String(y).slice(2)}</span>`).join('');
+render();
+const r=await fetch('fulltext.json');const reader=r.body.getReader();let got=0,chunks=[];
+for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;$('count').textContent=`Laddar fulltext… ${(got/1048576).toFixed(1)} MB`}
+FT=JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));for(const k in FT)LFT[k]=FT[k].toLowerCase();
+render();
+}
+$('chart').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const y=+b.dataset.y;year=year===y?null:y;render()});
+$('clr').addEventListener('click',()=>{year=null;render()});
+$('rep').addEventListener('click',()=>{onlyRep=!onlyRep;render()});
+$('q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(render,200)});
+boot().catch(e=>{$('list').textContent='Kunde inte ladda arkivet: '+e.message});
+}
+</script>
+</body>
+</html>
